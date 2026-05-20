@@ -21,6 +21,11 @@ export default function Page() {
 
   const totalPages = getTotalPages(numberOfSheets, size);
 
+  const isSheetsInvalid = numberOfSheets < 1 || numberOfSheets > 50;
+
+  const isDisabled =
+    files === null || files.length < totalPages || isSheetsInvalid;
+
   const onChangeFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFiles(e.target.files);
   };
@@ -31,9 +36,30 @@ export default function Page() {
         <h1 className="mb-3 text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
           {t("title")}
         </h1>
-        <p className="text-sm text-stone-500 dark:text-stone-400 leading-relaxed">
+        <p className="text text-stone-500 dark:text-stone-400 leading-relaxed mb-5">
           {t("description")}
         </p>
+        <div className="flex flex-row gap-4">
+          <a
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 rounded focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-stone-900 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            href="#step1"
+          >
+            {t("tryItNow")}
+          </a>
+          <a
+            href="https://github.com/joserogeriofilho/printable-booklet-app"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center px-4 py-2 bg-stone-800 text-stone-100 hover:bg-stone-600 dark:bg-stone-600 dark:text-stone-100 dark:hover:bg-stone-400 transition-colors duration-200 rounded"
+          >
+            <img
+              src="/images/github-logo.svg"
+              alt="GitHub"
+              className="w-5 h-5 mr-2"
+            />
+            Github
+          </a>
+        </div>
       </header>
 
       <h2 className="mb-5 text-lg font-semibold text-stone-800 dark:text-stone-200 tracking-tight">
@@ -90,7 +116,10 @@ export default function Page() {
       <div className="space-y-10">
         {/* Step 1: Setup */}
         <section>
-          <h2 className="mb-5 text-lg font-semibold text-stone-800 dark:text-stone-200 tracking-tight">
+          <h2
+            id="step1"
+            className="mb-5 text-lg font-semibold text-stone-800 dark:text-stone-200 tracking-tight"
+          >
             {t("step1")}
           </h2>
 
@@ -134,12 +163,26 @@ export default function Page() {
                 max={50}
                 id="sheets"
                 name="sheets"
-                className={inputClasses}
-                value={numberOfSheets}
-                onChange={(e) =>
-                  setNumberOfSheets(parseInt(e.target.value) || 1)
-                }
+                className={`${inputClasses} ${
+                  isSheetsInvalid
+                    ? "!border-red-500 dark:!border-red-400 !ring-red-500"
+                    : ""
+                }`}
+                value={numberOfSheets || ""}
+                onChange={(e) => {
+                  const raw = parseInt(e.target.value);
+                  if (!isNaN(raw)) {
+                    setNumberOfSheets(Math.min(50, Math.max(1, raw)));
+                  } else {
+                    setNumberOfSheets(0);
+                  }
+                }}
               />
+              {isSheetsInvalid && (
+                <div className="text-xs text-red-600 dark:text-red-400 mt-2 block">
+                  {t("sheetsError")}
+                </div>
+              )}
             </div>
 
             <div>
@@ -151,7 +194,9 @@ export default function Page() {
                   {t("imagesLabel")}
                 </label>
                 <span className="text-xs text-stone-400 dark:text-stone-500 font-mono">
-                  {totalPages} {t("neededSuffix")}
+                  {numberOfSheets > 0
+                    ? `${totalPages} ${t("neededSuffix")}`
+                    : t("sheetsRequired")}
                 </span>
               </div>
               <input
@@ -167,7 +212,7 @@ export default function Page() {
                 {t("imagesHint")}
               </p>
               {files && files.length < totalPages && (
-                <p className="text-sm text-red-600 dark:text-red-400 mt-2">
+                <p className="text-xs text-red-600 dark:text-red-400 mt-2">
                   {t("notEnoughFiles", { totalPages })}
                 </p>
               )}
@@ -192,28 +237,41 @@ export default function Page() {
           <h2 className="mb-5 text-lg font-semibold text-stone-800 dark:text-stone-200 tracking-tight">
             {t("step3")}
           </h2>
-          <button
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 rounded focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-stone-900 transition disabled:opacity-40 disabled:cursor-not-allowed"
-            onClick={() => files && generatePdf(numberOfSheets, size, files)}
-            disabled={!files || files.length < totalPages}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          <div className="flex flex-wrap gap-4">
+            <button
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600 rounded focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 dark:focus:ring-offset-stone-900 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              onClick={() => files && generatePdf(numberOfSheets, size, files)}
+              disabled={isDisabled}
             >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            {t("downloadPdf")}
-          </button>
+              <svg
+                xmlns="http://www.w3.org/2000/s vg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              {t("downloadPdf")}
+            </button>
+            <a
+              href="https://www.buymeacoffee.com/roger.sama"
+              target="_blank"
+              className="inline-flex items-center bg-[#FFDD00] text-stone-900 hover:bg-[#f5d600] dark:bg-[#FFDD00] dark:text-stone-900 dark:hover:bg-[#f5d600] transition-colors duration-200 rounded"
+            >
+              <img
+                src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
+                style={{ height: "36px" }}
+                alt="Buy Me a Coffee"
+              />
+            </a>
+          </div>
         </section>
       </div>
     </section>
