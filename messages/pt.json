@@ -21,6 +21,7 @@
     "previewPlaceholder": "Pré-visualização em breve",
     "step3": "3. Baixar",
     "downloadPdf": "Baixar PDF",
+    "step4": "4. Imprimir e montar",
     "instructions1": "1. Imprima em ambos os lados do papel.",
     "instructions2": "2. Corte as páginas do livreto .",
     "instructions3": "3. Organize as páginas na ordem correta.",
@@ -40,7 +41,7 @@
   },
   "Footer": {
     "site": "GitHub",
-    "copyright": "© {year} — Licenciado sob MIT"
+    "copyright": "© {year} — Licenciado sob GPL-3.0"
   },
   "LocaleSwitcher": {
     "label": "Mudar idioma"

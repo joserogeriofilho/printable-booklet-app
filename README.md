@@ -1,42 +1,68 @@
-# Portfolio Blog Starter
+<p align="center">
+  <h1 align="center">Printable Booklet</h1>
 
-This is a porfolio site template complete with a blog. Includes:
+  <p align="center">
+    An open source web app that turns images into a printable booklet.
+    <br />
+    <a href="https://rogersama.com/printable-booklet"><strong>Try it online »</strong></a>
+    <br />
+    <br />
+  </p>
+</p>
 
-- MDX and Markdown support
-- Optimized for SEO (sitemap, robots, JSON-LD schema)
-- RSS Feed
-- Dynamic OG images
-- Syntax highlighting
-- Tailwind v4
-- Vercel Speed Insights / Web Analytics
-- Geist font
+## About the project
 
-## Demo
+<img src="https://github.com/user-attachments/assets/6e8e40cc-7e31-4d8c-9d86-2531f7c0854b" alt="Screenshot of the web app">
 
-https://portfolio-blog-starter.vercel.app
+<br />
+<br />
 
-## How to Use
+Printable Booklet is an web app that takes a batch of images and arranges them into a print-ready booklet layout. It handles the math of positioning images across A4 sheets so you can print on both sides of the paper, cut, fold, and staple it all into a proper little book.
 
-You can choose from one of the following two methods to use this repository:
+**How it works:**
 
-### One-Click Deploy
+1. **Setup** — Pick your page size (A5, A6, A7 or A8), choose how many A4 sheets you want and select your images.
+2. **Generate** — Hit the download button and download the generated PDF file.
+3. **Print and mount** - Print in both sides of the paper, cut the spreads, mount them and staple your booklet.
 
-Deploy the example using [Vercel](https://vercel.com?utm_source=github&utm_medium=readme&utm_campaign=vercel-examples):
+The entire process happens in your browser — no images are ever uploaded to a server. The entire app is built as a static website so it can be run locally easily for private use, no backend is necessary. It supports English, Portuguese, and Spanish languages.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel/examples/tree/main/solutions/blog&project-name=blog&repository-name=blog)
+## Getting Started
 
-### Clone and Deploy
+### Built With
 
-Execute [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app) with [pnpm](https://pnpm.io/installation) to bootstrap the example:
+- [Next.js](https://nextjs.org/) — React framework, static export mode
+- [React 19](https://react.dev/) — UI library
+- [Tailwind CSS v4](https://tailwindcss.com/) — Utility-first CSS framework
+- [jsPDF](https://github.com/parallax/jsPDF) — Client-side PDF generation
 
-```bash
-pnpm create next-app --example https://github.com/vercel/examples/tree/main/solutions/blog blog
-```
+### Running Locally
 
-Then, run Next.js in development mode:
+1. Clone the repo
+   ```bash
+   git clone https://github.com/joserogeriofilho/printable-booklet-app.git
+   ```
+2. Install dependencies
+   ```bash
+   pnpm install
+   ```
+3. Run the app in dev mode
+   ```bash
+   pnpm dev
+   ```
+4. Open http://localhost:3000 in your browser
 
-```bash
-pnpm dev
-```
+## Roadmap
 
-Deploy it to the cloud with [Vercel](https://vercel.com/templates) ([Documentation](https://nextjs.org/docs/app/building-your-application/deploying)).
+- [x] First release with PDF generation
+- [ ] Advanced options allowing to crop images to fit page resolution
+- [ ] Preview of the pages
+- [ ] Allow to change the order of the pages in the preview
+
+## The Author
+
+[José Rogério Filho](https://github.com/joserogeriofilho)
+
+## License
+
+This project is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) — see the [LICENSE](LICENSE.md) file for details.
