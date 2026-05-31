@@ -10,10 +10,10 @@
     "title": "Printable booklet",
     "description": "Turn your images into a printable booklet. Fold, staple, and share your own zine.",
     "step1": "1. Setup your project",
-    "sheetsLabel": "A4 Sheets",
+    "sheetsLabel": "Number of A4 sheets",
     "sheetsRange": "1 – 50",
-    "sizeLabel": "Size",
-    "imagesLabel": "Images",
+    "sizeLabel": "Booklet's size",
+    "imagesLabel": "Booklet pages (images)",
     "neededSuffix": "needed",
     "imagesHint": "The order you select the images determines the page order in the final booklet — first selected goes on page 1.",
     "notEnoughFiles": "You must select at least {totalPages} images.",
@@ -28,8 +28,13 @@
     "instructions4": "4. Find the middle of the booklet and fold it in half.",
     "instructions5": "5. Staple or bind the folded booklet.",
     "tryItNow": "Try it now",
+    "decreaseSheets": "Decrease number of sheets",
+    "increaseSheets": "Increase number of sheets",
     "sheetsError": "Choose a number between 1 and 50",
-    "sheetsRequired": "First select the number of sheets"
+    "sheetsRequired": "First select the number of sheets",
+    "generating": "Generating PDF…",
+    "generatingProgress": "{current} of {total} images processed",
+    "generatingError": "Failed to generate PDF. Please check your images and try again."
   },
   "About": {
     "title": "About me",

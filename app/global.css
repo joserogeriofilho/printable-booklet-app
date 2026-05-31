@@ -8,6 +8,7 @@
 }
 
 :root {
+  --font-mono: var(--font-special-elite);
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
   --sh-sign: #8996a3;
@@ -133,8 +134,4 @@ table {
 
 .title {
   text-wrap: balance;
-}
-
-h2 {
-  @apply border-b border-dashed border-stone-300 dark:border-stone-600 pb-3;
 }

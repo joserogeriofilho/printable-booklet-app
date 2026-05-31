@@ -1,4 +1,3 @@
-import { jsPDF } from "jspdf";
 import { processImage } from "./image-processor";
 
 const A4_WIDTH = 210; // 210 mm
@@ -12,6 +11,14 @@ export const Sizes = {
 } as const;
 
 export type BookletSize = keyof typeof Sizes;
+
+type Cell = {
+  row: number;
+  col: number;
+  fileIndex: number;
+};
+
+export type ProgressCallback = (current: number, total: number) => void;
 
 const Configs = {
   A5: {
@@ -80,6 +87,7 @@ export const generatePdf = async (
   numberOfSheets: number,
   size: BookletSize,
   files: FileList,
+  onProgress?: ProgressCallback,
 ) => {
   const { layout } = generateLayout(numberOfSheets, size);
 
@@ -90,31 +98,58 @@ export const generatePdf = async (
     ? A4_HEIGHT / Configs[size].rows
     : A4_WIDTH / Configs[size].rows;
 
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({
     orientation: Configs[size].portrait ? "portrait" : "landscape",
     unit: "mm",
     format: "a4",
   });
 
-  // Add image for each cell in the layout
-  for (let page = 0; page < numberOfSheets * 2; page++) {
-    for (let row = 0; row < Configs[size].rows; row++) {
-      for (let col = 0; col < Configs[size].cols; col++) {
-        const imgBase64 = await processImage(
-          files[layout[page][row][col] - 1],
-          bookletPageWidth,
-          bookletPageHeight,
-        );
+  const rows = Configs[size].rows;
+  const cols = Configs[size].cols;
+  const totalCells = numberOfSheets * 2 * rows * cols;
+  let processed = 0;
 
-        doc.addImage(
-          imgBase64 as string,
-          "JPEG",
-          col * bookletPageWidth,
-          row * bookletPageHeight,
+  for (let page = 0; page < numberOfSheets * 2; page++) {
+    const cells: Cell[] = [];
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const fileIndex = layout[page][row][col] - 1;
+        if (!files[fileIndex]) {
+          throw new Error(
+            `Missing image for page ${page + 1}, row ${row + 1}, col ${col + 1}`,
+          );
+        }
+        cells.push({ row, col, fileIndex });
+      }
+    }
+
+    // Process all images for this page in parallel
+    const results = await Promise.all(
+      cells.map(({ row, col, fileIndex }) =>
+        processImage(
+          files[fileIndex],
           bookletPageWidth,
           bookletPageHeight,
-        );
-      }
+        ).then((imgBase64) => {
+          processed++;
+          onProgress?.(processed, totalCells);
+          return { row, col, imgBase64 };
+        }),
+      ),
+    );
+
+    // Place images on the page
+    for (const { row, col, imgBase64 } of results) {
+      doc.addImage(
+        imgBase64 as string,
+        "JPEG",
+        col * bookletPageWidth,
+        row * bookletPageHeight,
+        bookletPageWidth,
+        bookletPageHeight,
+      );
     }
 
     if (page < numberOfSheets * 2 - 1) {
