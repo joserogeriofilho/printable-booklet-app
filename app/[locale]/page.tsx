@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import IllustratedSection from "../components/illustrated-section";
+import BookletPreview from "../components/booklet-preview";
 import { getTotalPages, generatePdf } from "../../src/domain/booklet-utils";
-import type { BookletSize } from "../../src/domain/booklet-utils";
+import type { BookletSize, FitMode } from "../../src/domain/booklet-utils";
+import FitModeSelector from "../components/fit-mode-selector";
 
 const formFieldClasses =
   "w-full md:max-w-sm px-4 py-2.5 text-sm border border-stone-300 dark:border-stone-600 rounded bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100";
@@ -25,7 +27,9 @@ export default function Page() {
   const t = useTranslations("Home");
   const [numberOfSheets, setNumberOfSheets] = useState(1);
   const [size, setSize] = useState<BookletSize>("A5");
-  const [files, setFiles] = useState<FileList | null>(null);
+  const [files, setFiles] = useState<File[] | null>(null);
+  const [fitMode, setFitMode] = useState<FitMode>("stretch");
+  const [bgColor, setBgColor] = useState("#ffffff");
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +43,12 @@ export default function Page() {
     files === null || files.length < totalPages || isSheetsInvalid;
 
   const onChangeFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFiles(e.target.files);
+    const fileList = e.target.files;
+    setFiles(fileList ? Array.from(fileList) : null);
+  };
+
+  const handleReorder = (newOrder: File[]) => {
+    setFiles(newOrder);
   };
 
   const handleDownload = async () => {
@@ -47,9 +56,16 @@ export default function Page() {
     setIsGenerating(true);
     setError(null);
     try {
-      await generatePdf(numberOfSheets, size, files, (current, total) => {
-        setProgress({ current, total });
-      });
+      await generatePdf(
+        numberOfSheets,
+        size,
+        fitMode,
+        bgColor,
+        files,
+        (current, total) => {
+          setProgress({ current, total });
+        },
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : t("generatingError"));
     } finally {
@@ -224,6 +240,41 @@ export default function Page() {
                 </p>
               )}
             </div>
+
+            <FitModeSelector
+              value={fitMode}
+              onChange={setFitMode}
+            />
+
+            {fitMode === "contain" && (
+              <div>
+                <label
+                  htmlFor="bgColor"
+                  className="block mb-2 text-sm font-medium text-stone-700 dark:text-stone-300"
+                >
+                  {t("bgColorLabel")}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    id="bgColor"
+                    name="bgColor"
+                    className="w-10 h-10 rounded border border-stone-300 dark:border-stone-600 cursor-pointer bg-white dark:bg-stone-800 p-0.5"
+                    value={bgColor}
+                    onChange={(e) => setBgColor(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    className={inputClasses}
+                    value={bgColor}
+                    onChange={(e) => setBgColor(e.target.value)}
+                    placeholder="#ffffff"
+                    maxLength={7}
+                  />
+                </div>
+              </div>
+            )}
+
           </div>
         </section>
 
@@ -232,11 +283,16 @@ export default function Page() {
           <h2 className="mb-5 text-lg font-semibold text-stone-800 dark:text-stone-200 tracking-tight">
             {t("step2")}
           </h2>
-          <div className="rounded border border-dashed border-stone-300 dark:border-stone-600 bg-stone-100 dark:bg-stone-800/50 py-8 px-6 text-center">
-            <p className="text-sm text-stone-400 dark:text-stone-500">
-              {t("previewPlaceholder")}
-            </p>
-          </div>
+          <p className="mb-4 text-xs text-stone-400 dark:text-stone-500">
+            {t("previewHelp")}
+          </p>
+          <BookletPreview
+            files={files}
+            totalPages={totalPages}
+            fitMode={fitMode}
+            backgroundColor={bgColor}
+            onReorder={handleReorder}
+          />
         </section>
 
         {/* Step 3: Download */}
