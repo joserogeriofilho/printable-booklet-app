@@ -8,6 +8,7 @@ interface StepperProps {
   increaseLabel: string;
   min?: number;
   max?: number;
+  step?: number;
   className?: string;
 }
 
@@ -19,9 +20,15 @@ export function Stepper({
   increaseLabel,
   min = 1,
   max = 50,
+  step = 1,
   className,
 }: StepperProps) {
   const clamp = (raw: number) => Math.min(max, Math.max(min, raw));
+  const snap = (raw: number) => {
+    const clamped = clamp(raw);
+    const steps = Math.ceil((clamped - min) / step);
+    return Math.min(max, min + steps * step);
+  };
 
   return (
     <div className={[styles.stepper, className].filter(Boolean).join(" ")}>
@@ -29,7 +36,7 @@ export function Stepper({
         type="button"
         aria-label={decreaseLabel}
         disabled={value <= min}
-        onClick={() => onChange(value - 1)}
+        onClick={() => onChange(clamp(value - step))}
         className={styles.button}
       >
         -
@@ -39,10 +46,11 @@ export function Stepper({
         id={id}
         min={min}
         max={max}
+        step={step}
         value={value || ""}
         onChange={(e) => {
           const raw = parseInt(e.target.value, 10);
-          onChange(Number.isNaN(raw) ? 0 : clamp(raw));
+          onChange(Number.isNaN(raw) ? 0 : snap(raw));
         }}
         className={styles.input}
       />
@@ -50,7 +58,7 @@ export function Stepper({
         type="button"
         aria-label={increaseLabel}
         disabled={value >= max}
-        onClick={() => onChange(value + 1)}
+        onClick={() => onChange(clamp(value + step))}
         className={styles.button}
       >
         +

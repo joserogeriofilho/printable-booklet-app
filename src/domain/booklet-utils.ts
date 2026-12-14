@@ -51,15 +51,19 @@ const Configs = {
   },
 } as const;
 
-export const getTotalPages = (numberOfSheets: number, size: BookletSize) => {
+export const getPagesPerSheet = (size: BookletSize) => {
   const config = Configs[size];
-  return numberOfSheets * config.rows * config.cols * 2;
+  return config.rows * config.cols * 2;
+};
+
+export const getTotalPages = (numberOfSheets: number, size: BookletSize) => {
+  return numberOfSheets * getPagesPerSheet(size);
 };
 
 export const generateLayout = (numberOfSheets: number, size: BookletSize) => {
   const config = Configs[size];
 
-  const totalPages = numberOfSheets * config.rows * config.cols * 2;
+  const totalPages = numberOfSheets * getPagesPerSheet(size);
 
   const layout = Array.from({ length: numberOfSheets * 2 }, () =>
     Array.from({ length: config.rows }, () => Array(config.cols).fill(0)),

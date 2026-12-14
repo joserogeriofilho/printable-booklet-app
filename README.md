@@ -21,9 +21,10 @@ Printable Booklet is an web app that takes a batch of images and arranges them i
 
 **How it works:**
 
-1. **Setup** — Pick your page size (A5, A6, A7 or A8), choose how many A4 sheets you want and select your images.
-2. **Generate** — Hit the download button and download the generated PDF file.
-3. **Print and mount** - Print in both sides of the paper, cut the spreads, mount them and staple your booklet.
+1. **Setup** — Pick your page size (A5, A6, A7 or A8) and choose how many pages you want.
+2. **Preview** — Select your images, choose the fit mode and background colour, then rearrange the pages.
+3. **Download** — Hit the download button and download the generated PDF file.
+4. **Print and mount** - Print in both sides of the paper, cut the spreads, mount them and staple your booklet.
 
 The entire process happens in your browser — no images are ever uploaded to a server. The entire app is built as a static website so it can be run locally easily for private use, no backend is necessary. It supports English, Portuguese, and Spanish languages.
 

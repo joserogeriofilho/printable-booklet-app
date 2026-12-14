@@ -3,44 +3,37 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { SetupSection } from "./setup-section";
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-vi.mock("../../../components/fit-mode-selector", () => ({
-  FitModeSelector: () => <span />,
-}));
 
 afterEach(cleanup);
 
 const base = {
   size: "A5" as const,
   onSizeChange: () => {},
-  sheets: 1,
-  onSheetsChange: vi.fn(),
-  files: null,
-  onFilesChange: () => {},
-  totalPages: 4,
-  isSheetsInvalid: false,
-  fitMode: "stretch" as const,
-  onFitModeChange: () => {},
-  bgColor: "#ffffff",
-  onBgColorChange: () => {},
+  pages: 4,
+  onPagesChange: () => {},
+  pagesPerSheet: 4,
+  maxPages: 200,
+  isPagesInvalid: false,
 };
 
 describe("SetupSection", () => {
-  it("renders size, sheets, and content controls", () => {
+  it("renders size and page controls without the photo picker", () => {
     render(<SetupSection {...base} />);
     expect(screen.getByLabelText("sizeLabel")).toBeDefined();
-    expect(screen.getByLabelText("imagesLabel")).toBeDefined();
-    expect(screen.getByRole("spinbutton")).toBeDefined();
+    expect(screen.getByLabelText("pagesLabel")).toBeDefined();
+    expect(screen.getByText("pagesPerSheetHint")).toBeDefined();
+    expect(screen.queryByLabelText("photosLabel")).toBeNull();
   });
 
-  it("emits sheet changes from the stepper", () => {
-    const onSheetsChange = vi.fn();
-    render(<SetupSection {...base} onSheetsChange={onSheetsChange} />);
-    fireEvent.click(screen.getByLabelText("increaseSheets"));
-    expect(onSheetsChange).toHaveBeenCalledWith(2);
+  it("emits page changes from the stepper", () => {
+    const onPagesChange = vi.fn();
+    render(<SetupSection {...base} onPagesChange={onPagesChange} />);
+    fireEvent.click(screen.getByLabelText("increasePages"));
+    expect(onPagesChange).toHaveBeenCalledWith(8);
   });
 
-  it("shows the sheet error when invalid", () => {
-    render(<SetupSection {...base} isSheetsInvalid />);
-    expect(screen.getByText("sheetsError")).toBeDefined();
+  it("shows the page error when invalid", () => {
+    render(<SetupSection {...base} isPagesInvalid />);
+    expect(screen.getByText("pagesError")).toBeDefined();
   });
 });

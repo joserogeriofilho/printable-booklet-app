@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { BookletSize, FitMode } from "../../../../src/domain/booklet-utils";
-import { FitModeSelector } from "../../../components/fit-mode-selector";
+import type { BookletSize } from "../../../../src/domain/booklet-utils";
 import { Field } from "../../../components/ui/field";
 import { Select } from "../../../components/ui/select";
 import { Stepper } from "../../../components/ui/stepper";
@@ -11,31 +10,21 @@ import styles from "./setup-section.module.css";
 interface SetupSectionProps {
   size: BookletSize;
   onSizeChange: (size: BookletSize) => void;
-  sheets: number;
-  onSheetsChange: (sheets: number) => void;
-  files: File[] | null;
-  onFilesChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  totalPages: number;
-  isSheetsInvalid: boolean;
-  fitMode: FitMode;
-  onFitModeChange: (mode: FitMode) => void;
-  bgColor: string;
-  onBgColorChange: (color: string) => void;
+  pages: number;
+  onPagesChange: (pages: number) => void;
+  pagesPerSheet: number;
+  maxPages: number;
+  isPagesInvalid: boolean;
 }
 
 export function SetupSection({
   size,
   onSizeChange,
-  sheets,
-  onSheetsChange,
-  files,
-  onFilesChange,
-  totalPages,
-  isSheetsInvalid,
-  fitMode,
-  onFitModeChange,
-  bgColor,
-  onBgColorChange,
+  pages,
+  onPagesChange,
+  pagesPerSheet,
+  maxPages,
+  isPagesInvalid,
 }: SetupSectionProps) {
   const t = useTranslations("Home");
 
@@ -61,69 +50,25 @@ export function SetupSection({
         </Field>
 
         <Field
-          id="sheets"
-          label={t("sheetsLabel")}
-          hint={t("sheetsRange")}
-          error={isSheetsInvalid ? t("sheetsError") : undefined}
+          id="pages"
+          label={t("pagesLabel")}
+          hint={t("pagesRange", { min: pagesPerSheet, max: maxPages })}
+          error={isPagesInvalid ? t("pagesError") : undefined}
         >
           <Stepper
-            id="sheets"
-            value={sheets}
-            onChange={onSheetsChange}
-            decreaseLabel={t("decreaseSheets")}
-            increaseLabel={t("increaseSheets")}
+            id="pages"
+            value={pages}
+            onChange={onPagesChange}
+            min={pagesPerSheet}
+            max={maxPages}
+            step={pagesPerSheet}
+            decreaseLabel={t("decreasePages")}
+            increaseLabel={t("increasePages")}
           />
+          <p className={styles.note}>
+            {t("pagesPerSheetHint", { count: pagesPerSheet })}
+          </p>
         </Field>
-
-        <Field
-          id="images"
-          label={t("imagesLabel")}
-          hint={
-            sheets > 0
-              ? `${totalPages} ${t("neededSuffix")}`
-              : t("sheetsRequired")
-          }
-        >
-          <input
-            type="file"
-            id="images"
-            name="images"
-            className={styles.fileInput}
-            multiple
-            accept="image/*"
-            onChange={onFilesChange}
-          />
-          {files && files.length < totalPages && (
-            <p className={styles.errorMessage}>
-              {t("notEnoughFiles", { totalPages })}
-            </p>
-          )}
-        </Field>
-
-        <FitModeSelector value={fitMode} onChange={onFitModeChange} />
-
-        {fitMode === "contain" && (
-          <Field id="bgColor" label={t("bgColorLabel")}>
-            <div className={styles.colorRow}>
-              <input
-                type="color"
-                id="bgColor"
-                name="bgColor"
-                className={styles.colorInput}
-                value={bgColor}
-                onChange={(e) => onBgColorChange(e.target.value)}
-              />
-              <input
-                type="text"
-                className={styles.colorText}
-                value={bgColor}
-                onChange={(e) => onBgColorChange(e.target.value)}
-                placeholder="#ffffff"
-                maxLength={7}
-              />
-            </div>
-          </Field>
-        )}
       </div>
     </section>
   );

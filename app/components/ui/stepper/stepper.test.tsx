@@ -57,6 +57,54 @@ describe("Stepper", () => {
     expect(onChange).toHaveBeenCalledWith(50);
   });
 
+  it("increments by the configured step", () => {
+    const onChange = vi.fn();
+    render(
+      <Stepper
+        {...base}
+        value={8}
+        onChange={onChange}
+        min={4}
+        max={200}
+        step={4}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("increase"));
+    expect(onChange).toHaveBeenCalledWith(12);
+  });
+
+  it("decrements by the configured step", () => {
+    const onChange = vi.fn();
+    render(
+      <Stepper
+        {...base}
+        value={8}
+        onChange={onChange}
+        min={4}
+        max={200}
+        step={4}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("decrease"));
+    expect(onChange).toHaveBeenCalledWith(4);
+  });
+
+  it("snaps typed values up to the configured step", () => {
+    const onChange = vi.fn();
+    render(
+      <Stepper
+        {...base}
+        value={8}
+        onChange={onChange}
+        min={4}
+        max={200}
+        step={4}
+      />,
+    );
+    fireEvent.change(input(), { target: { value: "9" } });
+    expect(onChange).toHaveBeenCalledWith(12);
+  });
+
   it("renders an empty input when the value is 0", () => {
     render(<Stepper {...base} value={0} onChange={vi.fn()} />);
     expect(input().value).toBe("");

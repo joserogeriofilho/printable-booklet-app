@@ -135,10 +135,24 @@ export function BookletPreview({
     );
   }
 
+  const spreads: number[][] = [];
+  if (totalPages > 0) {
+    spreads.push([0]);
+    for (let i = 1; i < totalPages; i += 2) {
+      spreads.push(i + 1 < totalPages ? [i, i + 1] : [i]);
+    }
+  }
+
   return (
     <>
-    <div className={styles.grid}>
-      {Array.from({ length: totalPages }, (_, i) => {
+    <div className={styles.spreads}>
+      {spreads.map((spread, spreadIndex) => (
+      <div
+        key={spreadIndex}
+        data-testid={`spread-${spreadIndex}`}
+        className={styles.spread}
+      >
+      {spread.map((i) => {
         const url = imageUrls.get(i);
         const hasImage = i < files.length;
         const isDragging = dragIndex === i;
@@ -149,6 +163,10 @@ export function BookletPreview({
           isDragging ? styles.cardDragging : "",
           hasImage ? styles.cardDraggable : "",
           isSelected ? styles.cardSelected : "",
+          spread.length === 1 && i === 0 ? styles.firstPage : "",
+          spread.length === 1 && i !== 0 && i === totalPages - 1
+            ? styles.lastPage
+            : "",
         ]
           .filter(Boolean)
           .join(" ");
@@ -212,6 +230,8 @@ export function BookletPreview({
           </div>
         );
       })}
+      </div>
+      ))}
     </div>
     {showMoveModal !== null && (
       <div

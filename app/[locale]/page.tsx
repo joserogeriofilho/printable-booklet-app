@@ -17,22 +17,20 @@ export default function Page() {
       <SetupSection
         size={form.size}
         onSizeChange={form.setSize}
-        sheets={form.numberOfSheets}
-        onSheetsChange={form.setNumberOfSheets}
-        files={form.files}
-        onFilesChange={form.onChangeFiles}
-        totalPages={form.totalPages}
-        isSheetsInvalid={form.isSheetsInvalid}
-        fitMode={form.fitMode}
-        onFitModeChange={form.setFitMode}
-        bgColor={form.bgColor}
-        onBgColorChange={form.setBgColor}
+        pages={form.totalPages}
+        onPagesChange={form.setTotalPages}
+        pagesPerSheet={form.pagesPerSheet}
+        maxPages={form.maxPages}
+        isPagesInvalid={form.isPagesInvalid}
       />
       <PreviewSection
         files={form.files}
         totalPages={form.totalPages}
         fitMode={form.fitMode}
         bgColor={form.bgColor}
+        onFilesChange={form.onChangeFiles}
+        onFitModeChange={form.setFitMode}
+        onBgColorChange={form.setBgColor}
         onReorder={form.handleReorder}
       />
       <DownloadSection
@@ -41,6 +39,9 @@ export default function Page() {
         isDisabled={form.isDisabled}
         error={form.error}
         progress={form.progress}
+        size={form.size}
+        totalPages={form.totalPages}
+        numberOfSheets={form.numberOfSheets}
       />
       <MountSection />
     </div>

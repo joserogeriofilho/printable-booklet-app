@@ -24,9 +24,19 @@ const base = {
   isDisabled: false,
   error: null,
   progress: { current: 0, total: 0 },
+  size: "A5",
+  totalPages: 4,
+  numberOfSheets: 1,
 };
 
 describe("DownloadSection", () => {
+  it("shows the summary", () => {
+    render(<DownloadSection {...base} />);
+    expect(
+      screen.getByText(/summary_size=A5_pages=4_sheets=1/),
+    ).toBeDefined();
+  });
+
   it("disables the button when not ready", () => {
     render(<DownloadSection {...base} isDisabled />);
     expect((screen.getByRole("button") as HTMLButtonElement).disabled).toBe(

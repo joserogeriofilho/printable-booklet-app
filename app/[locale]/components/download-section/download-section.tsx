@@ -10,6 +10,9 @@ interface DownloadSectionProps {
   isDisabled: boolean;
   error: string | null;
   progress: { current: number; total: number };
+  size: string;
+  totalPages: number;
+  numberOfSheets: number;
 }
 
 export function DownloadSection({
@@ -18,6 +21,9 @@ export function DownloadSection({
   isDisabled,
   error,
   progress,
+  size,
+  totalPages,
+  numberOfSheets,
 }: DownloadSectionProps) {
   const t = useTranslations("Home");
 
@@ -26,6 +32,13 @@ export function DownloadSection({
       <h2 id="step3" className={styles.stepTitle}>
         {t("step3")}
       </h2>
+      <p className={styles.summary}>
+        {t("summary", {
+          size,
+          pages: totalPages,
+          sheets: numberOfSheets,
+        })}
+      </p>
       <div className={styles.downloadRow}>
         <Button
           variant="primary"

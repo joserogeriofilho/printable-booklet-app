@@ -20,7 +20,7 @@ Node.js version: `.nvmrc` pins to **22**.
 ## Architecture
 
 - **`src/domain/`** — Core business logic: booklet layout math and PDF generation (jsPDF). This is the engine. Changes here affect the whole app.
-- **`app/[locale]/page.tsx`** — Single page UI (client component). Form-driven: sheets, size, images → generates and downloads PDF. It composes page-specific sections from **`app/[locale]/components/`** and the **`app/[locale]/use-booklet-form.ts`** hook (state + handlers).
+- **`app/[locale]/page.tsx`** — Single page UI (client component) split into horizontal sections that mirror the mobile flow: hero → Setup (size + page count) → Preview (photos, fit mode, background colour, preview) → Download (summary + PDF button) → Print and mount. Form-driven: pages, size, images → generates and downloads PDF. It composes page-specific sections from **`app/[locale]/components/`** and the **`app/[locale]/use-booklet-form.ts`** hook (state + handlers).
 - **`app/components/ui/`** — Reusable design-system primitives: `Button` (polymorphic, `primary | secondary | icon`), `Select`, `Field`, `Stepper`, plus `primitives.module.css` (shared `.surface` / `.field` / `.pressable` / `.focusRing` classes pulled in with `composes`).
 - **Design tokens** — CSS custom properties in `app/global.css` (`--color-*`, `--shadow*`, `--border-width`, `--shadow-offset`). Components reference `var(--…)` and must not hard-code borders/shadows.
 - **`app/components/`** — One folder per component, all named after the component: `<name>.tsx` (the component, named export, filename matches the folder name), `<name>.module.css` (component styles), `index.ts` (re-exports the component). Tests live in the same folder (e.g. `booklet-preview/booklet-preview.test.tsx`).

@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { getTotalPages, generatePdf } from "../../src/domain/booklet-utils";
+import { generatePdf, getPagesPerSheet } from "../../src/domain/booklet-utils";
 import type { BookletSize, FitMode } from "../../src/domain/booklet-utils";
+
+const DEFAULT_SIZE: BookletSize = "A5";
+const MAX_SHEETS = 50;
 
 export function useBookletForm() {
   const t = useTranslations("Home");
-  const [numberOfSheets, setNumberOfSheets] = useState(1);
-  const [size, setSize] = useState<BookletSize>("A5");
+  const [size, setSizeState] = useState<BookletSize>(DEFAULT_SIZE);
+  const [totalPages, setTotalPagesState] = useState(() =>
+    getPagesPerSheet(DEFAULT_SIZE),
+  );
   const [files, setFiles] = useState<File[] | null>(null);
   const [fitMode, setFitMode] = useState<FitMode>("stretch");
   const [bgColor, setBgColor] = useState("#ffffff");
@@ -17,12 +22,40 @@ export function useBookletForm() {
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
 
-  const totalPages = getTotalPages(numberOfSheets, size);
+  const pagesPerSheet = getPagesPerSheet(size);
+  const maxPages = MAX_SHEETS * pagesPerSheet;
+  const numberOfSheets = totalPages / pagesPerSheet;
 
-  const isSheetsInvalid = numberOfSheets < 1 || numberOfSheets > 50;
+  const isPagesInvalid =
+    totalPages < pagesPerSheet ||
+    totalPages > maxPages ||
+    totalPages % pagesPerSheet !== 0;
 
   const isDisabled =
-    files === null || files.length < totalPages || isSheetsInvalid;
+    files === null || files.length < totalPages || isPagesInvalid;
+
+  const clampPages = (value: number) => {
+    const safeValue = Number.isFinite(value) ? value : pagesPerSheet;
+    const snapped = Math.ceil(safeValue / pagesPerSheet) * pagesPerSheet;
+    return Math.min(maxPages, Math.max(pagesPerSheet, snapped));
+  };
+
+  const setTotalPages = (value: number) => {
+    setTotalPagesState(clampPages(value));
+  };
+
+  const setSize = (nextSize: BookletSize) => {
+    setSizeState(nextSize);
+
+    const nextPagesPerSheet = getPagesPerSheet(nextSize);
+    const nextMaxPages = MAX_SHEETS * nextPagesPerSheet;
+
+    setTotalPagesState((current) => {
+      const snapped =
+        Math.ceil(current / nextPagesPerSheet) * nextPagesPerSheet;
+      return Math.min(nextMaxPages, Math.max(nextPagesPerSheet, snapped));
+    });
+  };
 
   const onChangeFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
@@ -34,7 +67,7 @@ export function useBookletForm() {
   };
 
   const handleDownload = async () => {
-    if (!files) return;
+    if (!files || isPagesInvalid) return;
     setIsGenerating(true);
     setError(null);
     try {
@@ -56,10 +89,13 @@ export function useBookletForm() {
   };
 
   return {
-    numberOfSheets,
-    setNumberOfSheets,
     size,
     setSize,
+    totalPages,
+    setTotalPages,
+    pagesPerSheet,
+    maxPages,
+    numberOfSheets,
     files,
     setFiles,
     fitMode,
@@ -69,8 +105,7 @@ export function useBookletForm() {
     isGenerating,
     error,
     progress,
-    totalPages,
-    isSheetsInvalid,
+    isPagesInvalid,
     isDisabled,
     onChangeFiles,
     handleReorder,

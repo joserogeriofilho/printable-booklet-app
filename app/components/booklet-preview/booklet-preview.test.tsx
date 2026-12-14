@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { BookletPreview } from "./booklet-preview";
 
@@ -50,6 +50,60 @@ describe("BookletPreview", () => {
     it("renders empty placeholder when files array is empty", async () => {
       render(<BookletPreview files={[]} totalPages={4} />);
       expect(screen.getByText("previewNoFiles")).toBeDefined();
+    });
+  });
+
+  describe("facing pages layout", () => {
+    it("groups pages as first page, spreads, and last page", () => {
+      const files = createFiles(8);
+      render(<BookletPreview files={files} totalPages={8} />);
+
+      expect(
+        within(screen.getByTestId("spread-0")).getAllByTestId(/page-card-/),
+      ).toHaveLength(1);
+      expect(
+        within(screen.getByTestId("spread-0")).getByTestId("page-card-0"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-1")).getByTestId("page-card-1"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-1")).getByTestId("page-card-2"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-2")).getByTestId("page-card-3"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-2")).getByTestId("page-card-4"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-3")).getByTestId("page-card-5"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-3")).getByTestId("page-card-6"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-4")).getByTestId("page-card-7"),
+      ).toBeDefined();
+    });
+
+    it("renders spreads in page order", () => {
+      const files = createFiles(4);
+      render(<BookletPreview files={files} totalPages={4} />);
+
+      const spreadIds = screen
+        .getAllByTestId(/^spread-/)
+        .map((spread) => spread.getAttribute("data-testid"));
+      expect(spreadIds).toEqual(["spread-0", "spread-1", "spread-2"]);
+      expect(
+        within(screen.getByTestId("spread-1")).getByTestId("page-card-1"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-1")).getByTestId("page-card-2"),
+      ).toBeDefined();
+      expect(
+        within(screen.getByTestId("spread-2")).getByTestId("page-card-3"),
+      ).toBeDefined();
     });
   });
 

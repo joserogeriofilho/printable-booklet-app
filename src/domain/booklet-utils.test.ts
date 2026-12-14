@@ -1,5 +1,14 @@
 import { expect, describe, it } from "vitest";
-import { generateLayout, Sizes } from "./booklet-utils";
+import { generateLayout, getPagesPerSheet, Sizes } from "./booklet-utils";
+
+describe("get-pages-per-sheet", () => {
+  it("should return the pages printed on one sheet", () => {
+    expect(getPagesPerSheet(Sizes.A5)).toBe(4);
+    expect(getPagesPerSheet(Sizes.A6)).toBe(8);
+    expect(getPagesPerSheet(Sizes.A7)).toBe(16);
+    expect(getPagesPerSheet(Sizes.A8)).toBe(32);
+  });
+});
 
 describe("generate-layout", () => {
   it("should calculate the correct number of pages", () => {

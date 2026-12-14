@@ -1,5 +1,18 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: 4rem;
+}
+
+.root > header {
+  padding-bottom: 3rem;
+}
+
+.root > section {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.root > section:last-child {
+  padding-bottom: 0;
 }

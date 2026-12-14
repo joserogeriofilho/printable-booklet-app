@@ -14,6 +14,11 @@
   width: fit-content;
 }
 
+.summary {
+  margin-bottom: 1rem;
+  color: var(--color-muted-fg);
+}
+
 .downloadRow {
   display: flex;
   flex-wrap: wrap;
